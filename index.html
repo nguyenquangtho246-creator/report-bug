@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Báo lỗi</title>
+
+<style>
+*{box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+body{
+    margin:0;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    color:#fff;
+}
+.container{
+    width:100%;
+    max-width:420px;
+    background:#111;
+    border-radius:14px;
+    padding:22px;
+    box-shadow:0 0 25px rgba(0,0,0,.6);
+}
+h1{
+    text-align:center;
+    margin-bottom:14px;
+    font-size:22px;
+}
+select,textarea,button{
+    width:100%;
+    margin-top:10px;
+    padding:10px;
+    border-radius:8px;
+    border:none;
+    outline:none;
+    font-size:14px;
+}
+select,textarea{
+    background:#1e1e1e;
+    color:#fff;
+}
+textarea{
+    resize:none;
+    min-height:90px;
+}
+button{
+    background:#1da1f2;
+    color:#fff;
+    font-weight:bold;
+    cursor:pointer;
+}
+button:hover{opacity:.9}
+.note{
+    margin-top:10px;
+    font-size:12px;
+    color:#aaa;
+    text-align:center;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+    <h1>⚠️ Báo lỗi ⚠️</h1>
+
+    <select id="type">
+        <option value="">-- Chọn loại lỗi --</option>
+        <option>Góp ý</option>
+        <option>Lỗi link</option>
+        <option>Tải & vào không được</option>
+        <option>Sử dụng bị kick khỏi app</option>
+        <option>Bị đánh cắp dữ liệu (ghi rõ client)</option>
+        <option>Khác</option>
+    </select>
+
+    <textarea id="content" placeholder="Nhập nội dung chi tiết..."></textarea>
+
+    <button onclick="sendReport()">Gửi báo lỗi</button>
+
+    <div class="note">⏳ Mỗi 1h mới được báo lỗi lần nữa. Vui lòng không spam báo lỗi</div>
+</div>
+
+<script>
+const WEBHOOK_URL = "https://discord.com/api/webhooks/1452989194392567912/ytRkuZ6ORXeyD9EHjuE4h5o_lcpH6jqMD51KZhlPfctzha6vheoinKgwnK8IZmzNDZOG"; // 👈 thay webhook tại đây
+const LIMIT_TIME = 60 * 60 * 1000; // 1 giờ
+
+function sendReport(){
+    const type = document.getElementById("type").value;
+    const content = document.getElementById("content").value.trim();
+
+    if(!type || !content){
+        alert("Vui lòng chọn loại lỗi và nhập nội dung!");
+        return;
+    }
+
+    const lastSend = localStorage.getItem("last_report_time");
+    const now = Date.now();
+
+    if(lastSend && now - lastSend < LIMIT_TIME){
+        const remain = Math.ceil((LIMIT_TIME - (now - lastSend)) / 60000);
+        alert("Bạn đã gửi báo lỗi rồi.\nVui lòng chờ " + remain + " phút nữa.");
+        return;
+    }
+
+    const data = {
+        username: "Bug Report",
+        embeds: [{
+            title: "📩 Báo lỗi mới",
+            color: 16711680,
+            fields: [
+                { name: "🔧 Loại lỗi", value: type },
+                { name: "📝 Nội dung", value: content }
+            ],
+            footer: { text: "Gửi từ website GitHub Pages" },
+            timestamp: new Date()
+        }]
+    };
+
+    fetch(WEBHOOK_URL,{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(data)
+    }).then(()=>{
+        localStorage.setItem("last_report_time", now);
+        alert("✅ Gửi báo lỗi thành công!");
+        document.getElementById("type").value="";
+        document.getElementById("content").value="";
+    }).catch(()=>{
+        alert("❌ Không thể gửi được báo lỗi!");
+    });
+}
+</script>
+</body>
+</html>
